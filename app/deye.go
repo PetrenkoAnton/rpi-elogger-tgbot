@@ -81,10 +81,8 @@ func (c *DeyeGridChecker) Check() Status {
 		return StatusConnected
 	}
 	if voltage <= c.OffVolts {
-		log.Printf("Deye %s grid voltage %.1f V (no grid)", c.Addr(), voltage)
 		return StatusDisconnected
 	}
-	log.Printf("Deye %s grid voltage %.1f V (between thresholds)", c.Addr(), voltage)
 	return StatusUnknown
 }
 
