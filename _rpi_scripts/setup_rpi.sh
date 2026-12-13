@@ -38,52 +38,27 @@ RestartSec=5
 WantedBy=multi-user.target
 EOF
 
-cat > "$tmp/elogger-tgbot-restart.service" << EOF
-[Unit]
-Description=Restart elogger-tgbot
-After=network.target
-
-[Service]
-Type=oneshot
-ExecStart=/bin/systemctl restart elogger-tgbot
-EOF
-
-cat > "$tmp/elogger-tgbot-restart.timer" << EOF
-[Unit]
-Description=Restart elogger-tgbot every 2 hours
-
-[Timer]
-OnBootSec=2h
-OnUnitActiveSec=2h
-Persistent=true
-
-[Install]
-WantedBy=timers.target
-EOF
-
 echo "Copying setup files..."
 "${SCP[@]}" ../logrotate.conf \
   "$tmp/elogger-tgbot.service" \
-  "$tmp/elogger-tgbot-restart.service" \
-  "$tmp/elogger-tgbot-restart.timer" \
   "$PI_USER@$PI_HOST:/tmp/"
 
-echo "Installing logrotate, systemd service, and restart timer..."
+echo "Installing logrotate and systemd service..."
 "${SSH[@]}" "\
 set -euo pipefail
 sudo mv /tmp/logrotate.conf /etc/logrotate.d/elogger-tgbot
 sudo chown root:root /etc/logrotate.d/elogger-tgbot
 sudo mv /tmp/elogger-tgbot.service /etc/systemd/system/
-sudo mv /tmp/elogger-tgbot-restart.service /etc/systemd/system/
-sudo mv /tmp/elogger-tgbot-restart.timer /etc/systemd/system/
 chmod +x '$PI_ROOT_PATH/$PI_BINARY' || true
+sudo systemctl disable --now elogger-tgbot-restart.timer || true
+sudo rm -f /etc/systemd/system/elogger-tgbot-restart.timer
+sudo rm -f /etc/systemd/system/elogger-tgbot-restart.service
 if systemctl list-unit-files | grep -q '^elogger-tgbot.timer'; then
   sudo systemctl disable --now elogger-tgbot.timer || true
   sudo rm -f /etc/systemd/system/elogger-tgbot.timer
 fi
 sudo systemctl daemon-reload
-sudo systemctl enable elogger-tgbot
-sudo systemctl enable --now elogger-tgbot-restart.timer
+sudo systemctl enable --now elogger-tgbot
 "
 
-echo "Raspberry Pi setup complete. The bot will auto-start on reboot and restart every 2 hours."
+echo "Raspberry Pi setup complete. The bot will auto-start on reboot."

@@ -1,5 +1,5 @@
 # Logrotate configuration for elogger-tgbot
-/home/{_user_}/elogger-tgbot/{_log_file_} {
+/home/{_user_}/elogger-tgbot/elogger-tgbot.log {
     size 10M
     rotate 5
     compress

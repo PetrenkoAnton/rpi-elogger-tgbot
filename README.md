@@ -48,7 +48,7 @@ INTERVAL=30
 INTERVAL_DOUBLE_CHECK=10
 COUNT_DOUBLE_CHECK=3
 GMT_OFFSET=3
-DB_NAME="elogger.db"
+DB_NAME="elogger-tgbot.db"
 ```
 
 ## Usage
@@ -77,8 +77,8 @@ PI_HOST=
 PI_USER=
 PI_KEY=
 PI_ROOT_PATH=
-PI_LOG_FILE="elogger.log"
-PI_BINARY="elogger-rpi"
+PI_LOG_FILE="elogger-tgbot.log"
+PI_BINARY="elogger-tgbot-rpi"
 ```
 
 1. Build for ARM64: `./_rpi_scripts/build_for_rpi.sh`
@@ -87,7 +87,7 @@ PI_BINARY="elogger-rpi"
 4. Start / stop / logs: `start_bot_on_rpi.sh`, `stop_bot_on_rpi.sh`, `view_logs_rpi.sh`
 5. Database copy: `copy_db_to_rpi.sh`, `copy_db_from_rpi.sh`
 
-`setup_rpi.sh` installs `elogger-tgbot.service`, enables auto-start on reboot, and a 2-hour restart timer.
+`setup_rpi.sh` installs `elogger-tgbot.service` and enables auto-start on reboot.
 
 ## Project Structure
 
