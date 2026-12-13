@@ -8,7 +8,7 @@ Go port of the ESP32/ESP8266 electricity logger. The bot reads grid voltage from
 - **Change confirmation**: after a detected status change, the bot makes `COUNT_DOUBLE_CHECK` matching readings in total. The initial reading is checked again after `INTERVAL_DOUBLE_CHECK` seconds for each remaining reading. Any mismatch or read error cancels the change.
 - **Admin commands**:
   - `/start` — available commands
-  - `/status` — live grid state, last stored status, duration
+  - `/status` — live grid state, duration, and status start time
   - `/clear_status` — reset stored status
   - `/build_version` — compiled version and build stamp
 - **Security**: only the configured `ADMIN_ID` is served; other users are ignored.
@@ -68,6 +68,14 @@ On start the bot sends `elogger connected` to the admin, then runs an initial st
 
 Confirmed status changes are posted to `CHANNEL_ID` when it is set. Unknown readings do not replace the last known connected/disconnected status.
 
+The `/status` response uses this format:
+
+```text
+Grid: Disconnected
+Duration: 0h 44min
+Since: 10:16:20 13.12.2026
+```
+
 ## Raspberry Pi Deployment
 
 Update Raspberry Pi connection details in `.env` / `.prod.env`:
@@ -82,8 +90,8 @@ PI_BINARY="elogger-tgbot-rpi"
 ```
 
 1. Build for ARM64: `./_rpi_scripts/build_for_rpi.sh`
-2. Copy binary and env: `./_rpi_scripts/copy_bin_to_rpi.sh`
-3. Install logrotate + systemd: `./_rpi_scripts/setup_rpi.sh`
+2. Copy binary and env separately if needed: `./_rpi_scripts/copy_bin_to_rpi.sh`
+3. Install binary, env, logrotate and systemd: `./_rpi_scripts/setup_rpi.sh`
 4. Start / stop / logs: `start_bot_on_rpi.sh`, `stop_bot_on_rpi.sh`, `view_logs_rpi.sh`
 5. Database copy: `copy_db_to_rpi.sh`, `copy_db_from_rpi.sh`
 

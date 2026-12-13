@@ -56,8 +56,8 @@ func FormatStatusInfo(status Status, data StatusData, now time.Time, loc *time.L
 	if loc != nil {
 		when = when.In(loc)
 	}
-	info += "\nLast status: " + data.Status.Label() + " since " + when.Format("2006-01-02 15:04:05")
 	info += "\nDuration: " + FormatStatusDuration(now.Sub(data.Timestamp))
+	info += "\nSince: " + when.Format("15:04:05 02.01.2006")
 	return info
 }
 

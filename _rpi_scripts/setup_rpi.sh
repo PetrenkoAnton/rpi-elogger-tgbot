@@ -62,7 +62,6 @@ sudo mkdir -p '$PI_ROOT_PATH'
 sudo mv '/tmp/$PI_BINARY' '$PI_ROOT_PATH/$PI_BINARY'
 sudo mv /tmp/.prod.env '$PI_ROOT_PATH/.env'
 chmod +x '$PI_ROOT_PATH/$PI_BINARY'
-sudo systemctl disable --now elogger-tgbot-restart.timer || true
 sudo rm -f /etc/systemd/system/elogger-tgbot-restart.timer
 sudo rm -f /etc/systemd/system/elogger-tgbot-restart.service
 if systemctl list-unit-files | grep -q '^elogger-tgbot.timer'; then
