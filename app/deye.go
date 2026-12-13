@@ -12,15 +12,17 @@ import (
 )
 
 const (
-	defaultDeyeSlave     byte    = 1
-	defaultDeyeGridReg   uint16  = 150
-	defaultDeyeGridOnV   float64 = 55
-	defaultDeyeGridOffV  float64 = 45
-	defaultDeyeTimeout           = 5 * time.Second
-	solarmanHeaderLen            = 11
-	solarmanTailLen              = 2
-	solarmanModbusOffset         = 25
-	gridVoltageScale             = 0.1
+	defaultDeyeSlave      byte    = 1
+	defaultDeyeGridReg    uint16  = 150
+	defaultDeyeGridOnV    float64 = 55
+	defaultDeyeGridOffV   float64 = 45
+	defaultDeyeTimeout            = 10 * time.Second
+	defaultDeyeRetryCount         = 2
+	defaultDeyeRetryDelay         = time.Second
+	solarmanHeaderLen             = 11
+	solarmanTailLen               = 2
+	solarmanModbusOffset          = 25
+	gridVoltageScale              = 0.1
 )
 
 // DeyeGridChecker reads grid voltage from a Deye/Solarman Wi-Fi logger.
@@ -59,9 +61,20 @@ func (c *DeyeGridChecker) Addr() string {
 }
 
 func (c *DeyeGridChecker) Check() Status {
-	voltage, err := c.readGridVoltage()
+	var err error
+	var voltage float64
+	for attempt := 1; attempt <= defaultDeyeRetryCount; attempt++ {
+		voltage, err = c.readGridVoltage()
+		if err == nil {
+			break
+		}
+		if attempt < defaultDeyeRetryCount {
+			log.Printf("Deye grid check %s attempt %d failed: %v; retrying", c.Addr(), attempt, err)
+			time.Sleep(defaultDeyeRetryDelay)
+		}
+	}
 	if err != nil {
-		log.Printf("Deye grid check %s failed: %v", c.Addr(), err)
+		log.Printf("Deye grid check %s failed after %d attempts: %v", c.Addr(), defaultDeyeRetryCount, err)
 		return StatusUnknown
 	}
 	if voltage >= c.OnVolts {
