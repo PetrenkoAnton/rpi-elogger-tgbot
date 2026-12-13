@@ -55,7 +55,7 @@ Or:
 ./build_and_run.sh
 ```
 
-On start the bot sends `elogger connected` to the admin, then runs an initial status check and starts the periodic ticker. The initial status is stored, but no status-change notification is sent.
+On start the bot sends `Bot connected` to the admin, then runs an initial status check and starts the periodic ticker. The initial status is stored, but no status-change notification is sent.
 
 Confirmed status changes are posted to `CHANNEL_ID` when it is set. Unknown readings do not replace the last known connected/disconnected status.
 

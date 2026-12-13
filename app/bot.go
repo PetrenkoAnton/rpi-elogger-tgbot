@@ -96,7 +96,7 @@ func New(cfg Config) (*Bot, error) {
 }
 
 func (b *Bot) Start() {
-	if err := b.messages.Send(b.cfg.AdminID, "elogger connected"); err != nil {
+	if err := b.messages.Send(b.cfg.AdminID, "Bot connected"); err != nil {
 		log.Printf("Failed to send startup message: %v", err)
 	}
 
