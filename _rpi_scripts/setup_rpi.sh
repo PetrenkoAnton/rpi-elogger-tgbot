@@ -11,6 +11,13 @@ source ../.prod.env
 : "${PI_BINARY:?PI_BINARY is not set}"
 : "${PI_LOG_FILE:?PI_LOG_FILE is not set}"
 
+local_binary="../_bin/$PI_BINARY"
+if [[ ! -f "$local_binary" ]]; then
+  echo "Binary not found: $local_binary"
+  echo "Run ./build_for_rpi.sh first."
+  exit 1
+fi
+
 SSH=(ssh -i "$PI_KEY" -q -T "$PI_USER@$PI_HOST")
 SCP=(scp -i "$PI_KEY")
 tmp=$(mktemp -d)
@@ -41,6 +48,8 @@ EOF
 echo "Copying setup files..."
 "${SCP[@]}" ../logrotate.conf \
   "$tmp/elogger-tgbot.service" \
+  "$local_binary" \
+  ../.prod.env \
   "$PI_USER@$PI_HOST:/tmp/"
 
 echo "Installing logrotate and systemd service..."
@@ -49,7 +58,10 @@ set -euo pipefail
 sudo mv /tmp/logrotate.conf /etc/logrotate.d/elogger-tgbot
 sudo chown root:root /etc/logrotate.d/elogger-tgbot
 sudo mv /tmp/elogger-tgbot.service /etc/systemd/system/
-chmod +x '$PI_ROOT_PATH/$PI_BINARY' || true
+sudo mkdir -p '$PI_ROOT_PATH'
+sudo mv '/tmp/$PI_BINARY' '$PI_ROOT_PATH/$PI_BINARY'
+sudo mv /tmp/.prod.env '$PI_ROOT_PATH/.env'
+chmod +x '$PI_ROOT_PATH/$PI_BINARY'
 sudo systemctl disable --now elogger-tgbot-restart.timer || true
 sudo rm -f /etc/systemd/system/elogger-tgbot-restart.timer
 sudo rm -f /etc/systemd/system/elogger-tgbot-restart.service
