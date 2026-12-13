@@ -7,15 +7,15 @@
 - **IGNORE SENSITIVE DATA IN .env FILE** - Never view, modify, or reference sensitive data like BOT_TOKEN, ADMIN_ID, or other credentials in the .env file
 
 ## Architecture Overview
-Go-based Telegram bot with SQLite persistence that monitors electricity by reading Deye grid voltage over Solarman V5 (`DEYE_IP:DEYE_PORT`, `DEYE_SN`). Ported from the ESP32/ESP8266 elogger. Status changes are posted immediately. Built with interface-based services and dependency injection.
+Go-based Raspberry Pi Telegram bot with SQLite persistence that monitors electricity by reading Deye grid voltage over Solarman V5 (`DEYE_IP:DEYE_PORT`, `DEYE_SN`). Status changes are posted immediately after confirmation. Built with interface-based services and dependency injection.
 
 ## Key Components
 - **main.go**: Environment loading, config, bot initialization, graceful shutdown
 - **app/bot.go**: Telegram handlers, admin middleware, periodic ticker
 - **app/machine.go**: Status evaluation (`EvaluateStatusCheck`)
 - **app/deye.go**: Solarman V5 Modbus read of grid voltage (register 150)
-- **app/repository.go**: SQLite status storage (replaces EEPROM)
-- **app/formatter.go**: Ukrainian status messages matching the ESP bot
+- **app/repository.go**: SQLite status storage
+- **app/formatter.go**: Ukrainian status and channel messages
 - **migrations/001_initial.sql**: Single-row `status_data` table
 - **build_and_run.sh**: Builds to `_bin/elogger` and runs locally
 
@@ -30,7 +30,7 @@ Go-based Telegram bot with SQLite persistence that monitors electricity by readi
 - **Status Storage**: Repository stores status and unix timestamp
 - **Error Handling**: Logs errors and continues; admin commands report failures
 - **Configuration**: All settings via environment variables; `.env` loaded with `godotenv`
-- **INTERVAL**: Seconds, same as the ESP firmware (`INTERVAL=30`)
+- **INTERVAL**: Status polling interval in seconds (`INTERVAL=30`)
 
 ## Integration Patterns
 - **Telegram API**: `telebot.v3` long poller; handlers in `registerHandlers()`

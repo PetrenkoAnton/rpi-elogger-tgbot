@@ -1,6 +1,6 @@
 # Raspberry Pi Telegram Bot Electricity Logger
 
-Go port of the ESP32/ESP8266 electricity logger. The bot reads grid voltage from a Deye/Solarman Wi-Fi logger (`DEYE_IP:DEYE_PORT`, register 150) so a dongle that stays online without mains is not treated as “power on”. Confirmed status changes are posted to an optional Telegram channel.
+Raspberry Pi Telegram bot for electricity monitoring. The bot reads grid voltage from a Deye/Solarman Wi-Fi logger (`DEYE_IP:DEYE_PORT`, register 150) so a dongle that stays online without mains is not treated as “power on”. Confirmed status changes are posted to an optional Telegram channel.
 
 ## Features
 
@@ -14,15 +14,6 @@ Go port of the ESP32/ESP8266 electricity logger. The bot reads grid voltage from
 - **Security**: only the configured `ADMIN_ID` is served; other users are ignored.
 - **Persistent storage**: SQLite stores last status and timestamp across restarts.
 - **Timezone**: timestamps in `/status` use `GMT_OFFSET` (default 3, Kyiv).
-
-## Commands vs ESP original
-
-| ESP | Go |
-| --- | --- |
-| EEPROM | SQLite (`status_data`) |
-| `/clear_status` | reset stored status |
-| Wi-Fi / NTP on device | host network / system clock |
-| `Ping.ping(CHECK_IP)` | Solarman V5 grid voltage via `DEYE_IP:DEYE_PORT` |
 
 ## Prerequisites
 
