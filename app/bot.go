@@ -139,6 +139,9 @@ func (b *Bot) registerHandlers() {
 	b.api.Handle("/status", b.handleStatus)
 	b.api.Handle("/clear_status", b.handleClearStatus)
 	b.api.Handle("/build_version", b.handleBuildVersion)
+
+	statusButton := (&telebot.ReplyMarkup{}).Data("Status", "status")
+	b.api.Handle(&statusButton, b.handleStatusButton)
 }
 
 func (b *Bot) adminOnly(next telebot.HandlerFunc) telebot.HandlerFunc {
@@ -157,11 +160,18 @@ func (b *Bot) adminOnly(next telebot.HandlerFunc) telebot.HandlerFunc {
 }
 
 func (b *Bot) handleStart(c telebot.Context) error {
-	return c.Send(StartMessage())
+	return c.Send(StartMessage(), StatusMarkup())
 }
 
 func (b *Bot) handleStatus(c telebot.Context) error {
-	return c.Send(b.buildStatusInfo())
+	return c.Send(b.buildStatusInfo(), StatusMarkup())
+}
+
+func (b *Bot) handleStatusButton(c telebot.Context) error {
+	if err := c.Respond(); err != nil {
+		log.Printf("Failed to respond to Status button: %v", err)
+	}
+	return b.handleStatus(c)
 }
 
 func (b *Bot) handleClearStatus(c telebot.Context) error {
@@ -171,17 +181,17 @@ func (b *Bot) handleClearStatus(c telebot.Context) error {
 	data, err := b.repo.Load()
 	if err != nil {
 		log.Printf("Failed to load status: %v", err)
-		return c.Send("Failed to clear stored status")
+		return c.Send("Failed to clear stored status", StatusMarkup())
 	}
 
 	data.Status = StatusUndefined
 	data.Timestamp = time.Time{}
 	if err := b.repo.Save(data); err != nil {
 		log.Printf("Failed to clear status: %v", err)
-		return c.Send("Failed to clear stored status")
+		return c.Send("Failed to clear stored status", StatusMarkup())
 	}
 
-	return c.Send("Status data cleared")
+	return c.Send("Status data cleared", StatusMarkup())
 }
 
 func (b *Bot) handleBuildVersion(c telebot.Context) error {
@@ -193,7 +203,7 @@ func (b *Bot) handleBuildVersion(c telebot.Context) error {
 	if build == "" {
 		build = "unknown"
 	}
-	return c.Send(fmt.Sprintf("Version: %s\nBuild: %s", version, build))
+	return c.Send(fmt.Sprintf("Version: %s\nBuild: %s", version, build), StatusMarkup())
 }
 
 func (b *Bot) runStatusCheck() {
