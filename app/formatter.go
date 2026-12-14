@@ -61,6 +61,10 @@ func FormatStatusInfo(status Status, data StatusData, now time.Time, loc *time.L
 	return info
 }
 
+func FormatStatusChangedMessage(status Status, data StatusData, now time.Time, loc *time.Location) string {
+	return "Status changed!\n\n" + FormatStatusInfo(status, data, now, loc)
+}
+
 func StartMessage() string {
 	return "Available commands:\n\n" +
 		"/start - Show this message\n" +

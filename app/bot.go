@@ -216,7 +216,8 @@ func (b *Bot) runStatusCheck() {
 		}
 	}
 
-	outcome := EvaluateStatusCheck(data, current, b.clock.Now())
+	now := b.clock.Now()
+	outcome := EvaluateStatusCheck(data, current, now)
 
 	if outcome.Persist {
 		if err := b.repo.Save(outcome.Data); err != nil {
@@ -226,6 +227,11 @@ func (b *Bot) runStatusCheck() {
 	}
 
 	if outcome.ChannelMessage != "" {
+		adminMessage := FormatStatusChangedMessage(current, outcome.Data, now, b.location)
+		if err := b.messages.Send(b.cfg.AdminID, adminMessage); err != nil {
+			log.Printf("Failed to send admin status change message: %v", err)
+		}
+
 		if b.cfg.ChannelID == "" {
 			log.Println("CHANNEL_ID is not set, skipping channel post")
 			return

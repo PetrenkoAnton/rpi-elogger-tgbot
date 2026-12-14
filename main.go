@@ -22,6 +22,8 @@ var buildVersion string
 var migrationsFS embed.FS
 
 func main() {
+	log.SetFlags(log.Ldate | log.Ltime)
+
 	if err := godotenv.Load(); err != nil {
 		log.Println("No .env file found, using system environment variables")
 	}
