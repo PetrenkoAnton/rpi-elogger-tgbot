@@ -6,13 +6,13 @@ Raspberry Pi Telegram bot for electricity monitoring. The bot reads grid voltage
 
 - **Periodic status monitoring**: every `INTERVAL` seconds the bot reads Deye grid voltage over Solarman V5 (`DEYE_IP:DEYE_PORT`, serial `DEYE_SN`). Grid is `connected` at 55 V or above, `disconnected` at 45 V or below, and `unknown` in between or on a read error.
 - **Change confirmation**: after a detected status change, the bot makes `COUNT_DOUBLE_CHECK` matching readings in total. The initial reading is checked again after `INTERVAL_DOUBLE_CHECK` seconds for each remaining reading. Any mismatch or read error cancels the change.
-- **Deye diagnostics**: failed grid reads and retry attempts are sent to the configured admin. Final failures after both attempts are reported as `Deye grid check ... failed after 2 attempts`.
+- **Deye diagnostics**: failed grid reads, retry attempts, and final failures after both attempts are written to the application log. They are not sent to Telegram.
 - **Admin commands**:
   - `/start` — available commands
   - `/status` — live grid state, duration, and status start time
   - `/clear_status` — reset stored status
   - `/build_version` — compiled version and build stamp
-- **Security**: only the configured `ADMIN_ID` is served; other users are ignored. Telegram command and message text is not written to the application log.
+- **Security**: only the configured `ADMIN_ID` is served; other users are ignored. Telegram command text is not written to the application log. Status changes and operational errors are logged locally.
 - **Persistent storage**: SQLite stores last status and timestamp across restarts.
 - **Timezone**: timestamps in `/status` use `GMT_OFFSET` (default 3, Kyiv).
 

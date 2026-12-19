@@ -37,7 +37,7 @@ type CheckOutcome struct {
 }
 
 type ConnectionChecker interface {
-	Check() (Status, []string)
+	Check() Status
 }
 
 type StatusRepository interface {

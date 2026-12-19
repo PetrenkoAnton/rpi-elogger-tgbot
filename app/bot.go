@@ -213,8 +213,7 @@ func (b *Bot) runStatusCheck() {
 		return
 	}
 
-	current, diagnostics := b.checker.Check()
-	b.sendDeyeDiagnostics(diagnostics)
+	current := b.checker.Check()
 	if current == StatusUnknown {
 		return
 	}
@@ -235,6 +234,7 @@ func (b *Bot) runStatusCheck() {
 	}
 
 	if outcome.ChannelMessage != "" {
+		log.Printf("Status changed: Grid: %s, Duration: %s", current.Label(), FormatStatusDuration(outcome.PreviousDuration))
 		adminMessage := FormatStatusChangedMessage(current, outcome.PreviousDuration, now, b.location)
 		if err := b.messages.Send(b.cfg.AdminID, adminMessage); err != nil {
 			log.Printf("Failed to send admin status change message: %v", err)
@@ -250,19 +250,10 @@ func (b *Bot) runStatusCheck() {
 	}
 }
 
-func (b *Bot) sendDeyeDiagnostics(diagnostics []string) {
-	for _, message := range diagnostics {
-		if err := b.messages.Send(b.cfg.AdminID, message); err != nil {
-			log.Printf("Failed to send Deye diagnostic to admin: %v", err)
-		}
-	}
-}
-
 func (b *Bot) confirmStatusChange(target Status) bool {
 	for check := 1; check < b.cfg.CountDoubleCheck; check++ {
 		time.Sleep(b.cfg.IntervalDoubleCheck)
-		current, diagnostics := b.checker.Check()
-		b.sendDeyeDiagnostics(diagnostics)
+		current := b.checker.Check()
 		if current != target || current == StatusUnknown {
 			return false
 		}
@@ -275,8 +266,7 @@ func newConnectionChecker(cfg Config) ConnectionChecker {
 }
 
 func (b *Bot) buildStatusInfo() string {
-	status, diagnostics := b.checker.Check()
-	b.sendDeyeDiagnostics(diagnostics)
+	status := b.checker.Check()
 	data, err := b.repo.Load()
 	if err != nil {
 		log.Printf("Failed to load status for /status: %v", err)

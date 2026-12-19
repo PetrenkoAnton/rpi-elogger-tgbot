@@ -60,35 +60,30 @@ func (c *DeyeGridChecker) Addr() string {
 	return net.JoinHostPort(c.Host, strconv.Itoa(c.Port))
 }
 
-func (c *DeyeGridChecker) Check() (Status, []string) {
+func (c *DeyeGridChecker) Check() Status {
 	var err error
 	var voltage float64
-	var diagnostics []string
 	for attempt := 1; attempt <= defaultDeyeRetryCount; attempt++ {
 		voltage, err = c.readGridVoltage()
 		if err == nil {
 			break
 		}
 		if attempt < defaultDeyeRetryCount {
-			message := fmt.Sprintf("Deye grid check %s attempt %d failed: %v; retrying", c.Addr(), attempt, err)
-			log.Printf("%s", message)
-			diagnostics = append(diagnostics, message)
+			log.Printf("Deye grid check %s attempt %d failed: %v; retrying", c.Addr(), attempt, err)
 			time.Sleep(defaultDeyeRetryDelay)
 		}
 	}
 	if err != nil {
-		message := fmt.Sprintf("Deye grid check %s failed after %d attempts: %v", c.Addr(), defaultDeyeRetryCount, err)
-		log.Printf("%s", message)
-		diagnostics = append(diagnostics, message)
-		return StatusUnknown, diagnostics
+		log.Printf("Deye grid check %s failed after %d attempts: %v", c.Addr(), defaultDeyeRetryCount, err)
+		return StatusUnknown
 	}
 	if voltage >= c.OnVolts {
-		return StatusConnected, diagnostics
+		return StatusConnected
 	}
 	if voltage <= c.OffVolts {
-		return StatusDisconnected, diagnostics
+		return StatusDisconnected
 	}
-	return StatusUnknown, diagnostics
+	return StatusUnknown
 }
 
 func (c *DeyeGridChecker) readGridVoltage() (float64, error) {
