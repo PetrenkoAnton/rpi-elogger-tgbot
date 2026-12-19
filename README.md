@@ -12,7 +12,7 @@ Raspberry Pi Telegram bot for electricity monitoring. The bot reads grid voltage
   - `/status` — live grid state, duration, and status start time
   - `/clear_status` — reset stored status
   - `/build_version` — compiled version and build stamp
-- **Security**: only the configured `ADMIN_ID` is served; other users are ignored.
+- **Security**: only the configured `ADMIN_ID` is served; other users are ignored. Telegram command and message text is not written to the application log.
 - **Persistent storage**: SQLite stores last status and timestamp across restarts.
 - **Timezone**: timestamps in `/status` use `GMT_OFFSET` (default 3, Kyiv).
 

@@ -152,9 +152,6 @@ func (b *Bot) adminOnly(next telebot.HandlerFunc) telebot.HandlerFunc {
 			}
 			return nil
 		}
-		if c.Message() != nil {
-			log.Printf("Command %s received.", c.Message().Text)
-		}
 		return next(c)
 	}
 }
