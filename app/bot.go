@@ -216,7 +216,8 @@ func (b *Bot) runStatusCheck() {
 		return
 	}
 
-	current := b.checker.Check()
+	current, diagnostics := b.checker.Check()
+	b.sendDeyeDiagnostics(diagnostics)
 	if current == StatusUnknown {
 		return
 	}
@@ -237,7 +238,7 @@ func (b *Bot) runStatusCheck() {
 	}
 
 	if outcome.ChannelMessage != "" {
-		adminMessage := FormatStatusChangedMessage(current, outcome.Data, now, b.location)
+		adminMessage := FormatStatusChangedMessage(current, outcome.PreviousDuration, now, b.location)
 		if err := b.messages.Send(b.cfg.AdminID, adminMessage); err != nil {
 			log.Printf("Failed to send admin status change message: %v", err)
 		}
@@ -246,8 +247,16 @@ func (b *Bot) runStatusCheck() {
 			log.Println("CHANNEL_ID is not set, skipping channel post")
 			return
 		}
-		if err := b.messages.Send(b.cfg.ChannelID, outcome.ChannelMessage); err != nil {
+		if err := b.messages.SendToChannel(b.cfg.ChannelID, outcome.ChannelMessage); err != nil {
 			log.Printf("Failed to send channel message: %v", err)
+		}
+	}
+}
+
+func (b *Bot) sendDeyeDiagnostics(diagnostics []string) {
+	for _, message := range diagnostics {
+		if err := b.messages.Send(b.cfg.AdminID, message); err != nil {
+			log.Printf("Failed to send Deye diagnostic to admin: %v", err)
 		}
 	}
 }
@@ -255,7 +264,8 @@ func (b *Bot) runStatusCheck() {
 func (b *Bot) confirmStatusChange(target Status) bool {
 	for check := 1; check < b.cfg.CountDoubleCheck; check++ {
 		time.Sleep(b.cfg.IntervalDoubleCheck)
-		current := b.checker.Check()
+		current, diagnostics := b.checker.Check()
+		b.sendDeyeDiagnostics(diagnostics)
 		if current != target || current == StatusUnknown {
 			return false
 		}
@@ -268,7 +278,8 @@ func newConnectionChecker(cfg Config) ConnectionChecker {
 }
 
 func (b *Bot) buildStatusInfo() string {
-	status := b.checker.Check()
+	status, diagnostics := b.checker.Check()
+	b.sendDeyeDiagnostics(diagnostics)
 	data, err := b.repo.Load()
 	if err != nil {
 		log.Printf("Failed to load status for /status: %v", err)

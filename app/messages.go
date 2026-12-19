@@ -23,6 +23,14 @@ func StatusMarkup() *telebot.ReplyMarkup {
 }
 
 func (s *TelebotMessageService) Send(chatID, text string) error {
+	return s.send(chatID, text, StatusMarkup())
+}
+
+func (s *TelebotMessageService) SendToChannel(chatID, text string) error {
+	return s.send(chatID, text)
+}
+
+func (s *TelebotMessageService) send(chatID, text string, options ...interface{}) error {
 	if chatID == "" || text == "" {
 		return nil
 	}
@@ -32,7 +40,7 @@ func (s *TelebotMessageService) Send(chatID, text string) error {
 		return fmt.Errorf("invalid chat id %q: %w", chatID, err)
 	}
 
-	_, err = s.bot.Send(&telebot.Chat{ID: id}, text, StatusMarkup())
+	_, err = s.bot.Send(&telebot.Chat{ID: id}, text, options...)
 	if err != nil {
 		return fmt.Errorf("send message: %w", err)
 	}

@@ -29,11 +29,13 @@ func evaluateRegularCheck(data StatusData, current Status, now time.Time) CheckO
 	}
 
 	updated := data
+	previousDuration := now.Sub(data.Timestamp)
 	updated.Status = current
 	updated.Timestamp = now
 
 	out.Data = updated
+	out.PreviousDuration = previousDuration
 	out.Persist = true
-	out.ChannelMessage = FormatChangeMessage(current, now.Sub(data.Timestamp))
+	out.ChannelMessage = FormatChangeMessage(current, previousDuration)
 	return out
 }

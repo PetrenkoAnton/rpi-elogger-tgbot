@@ -61,8 +61,22 @@ func FormatStatusInfo(status Status, data StatusData, now time.Time, loc *time.L
 	return info
 }
 
-func FormatStatusChangedMessage(status Status, data StatusData, now time.Time, loc *time.Location) string {
-	return "Status changed!\n\n" + FormatStatusInfo(status, data, now, loc)
+func FormatStatusChangedMessage(status Status, duration time.Duration, now time.Time, loc *time.Location) string {
+	grid := "Unknown"
+	if status == StatusConnected {
+		grid = "Connected"
+	} else if status == StatusDisconnected {
+		grid = "Disconnected"
+	}
+
+	when := now
+	if loc != nil {
+		when = when.In(loc)
+	}
+	return "Status changed!\n\n" +
+		"Grid: " + grid + "\n" +
+		"Duration: " + FormatStatusDuration(duration) + "\n" +
+		"Since: " + when.Format("15:04:05 02.01.2006")
 }
 
 func StartMessage() string {

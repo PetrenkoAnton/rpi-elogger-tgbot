@@ -30,13 +30,14 @@ type StatusData struct {
 }
 
 type CheckOutcome struct {
-	Data           StatusData
-	ChannelMessage string
-	Persist        bool
+	Data             StatusData
+	ChannelMessage   string
+	PreviousDuration time.Duration
+	Persist          bool
 }
 
 type ConnectionChecker interface {
-	Check() Status
+	Check() (Status, []string)
 }
 
 type StatusRepository interface {
@@ -46,6 +47,7 @@ type StatusRepository interface {
 
 type MessageService interface {
 	Send(chatID, text string) error
+	SendToChannel(chatID, text string) error
 }
 
 type Clock interface {

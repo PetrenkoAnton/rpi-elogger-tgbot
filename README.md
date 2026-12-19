@@ -6,6 +6,7 @@ Raspberry Pi Telegram bot for electricity monitoring. The bot reads grid voltage
 
 - **Periodic status monitoring**: every `INTERVAL` seconds the bot reads Deye grid voltage over Solarman V5 (`DEYE_IP:DEYE_PORT`, serial `DEYE_SN`). Grid is `connected` at 55 V or above, `disconnected` at 45 V or below, and `unknown` in between or on a read error.
 - **Change confirmation**: after a detected status change, the bot makes `COUNT_DOUBLE_CHECK` matching readings in total. The initial reading is checked again after `INTERVAL_DOUBLE_CHECK` seconds for each remaining reading. Any mismatch or read error cancels the change.
+- **Deye diagnostics**: failed grid reads and retry attempts are sent to the configured admin. Final failures after both attempts are reported as `Deye grid check ... failed after 2 attempts`.
 - **Admin commands**:
   - `/start` — available commands
   - `/status` — live grid state, duration, and status start time
@@ -57,9 +58,19 @@ Or:
 
 On start the bot sends `Bot connected` to the admin, then runs an initial status check and starts the periodic ticker. The initial status is stored, but no status-change notification is sent.
 
-Confirmed status changes are posted to `CHANNEL_ID` when it is set. Unknown readings do not replace the last known connected/disconnected status.
+Confirmed status changes are posted to `CHANNEL_ID` when it is set. Channel posts contain no inline buttons. Unknown readings do not replace the last known connected/disconnected status.
 
-The `/status` response uses this format:
+Admin status-change notifications include the previous state's duration:
+
+```text
+Status changed!
+
+Grid: Connected
+Duration: 0h 44min
+Since: 10:16:20 13.12.2026
+```
+
+The `/status` response and admin commands use the `Status` inline button:
 
 ```text
 Grid: Disconnected
@@ -96,7 +107,7 @@ rpi-tgbot-elogger/
 ├── app/
 │   ├── bot.go              # Telegram handlers and ticker
 │   ├── machine.go          # Status confirmation state machine
-│   ├── deye.go             # Deye Solarman V5 grid-voltage checker
+│   ├── deye.go             # Deye Solarman V5 grid-voltage checker and diagnostics
 │   ├── repository.go       # SQLite status storage
 │   ├── formatter.go        # Admin/channel message text
 │   └── messages.go         # Telegram sender
